@@ -1,0 +1,27 @@
+{
+  "name": "dawn-blackbox-cypherpunk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DAWN CipherMesh Sentinel monorepo",
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend",
+    "services/guardian-ai"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "npm run dev --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "format": "npm run format --workspaces"
+  },
+  "engines": {
+    "node": ">=18.18.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "lightningcss-darwin-arm64": "^1.30.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

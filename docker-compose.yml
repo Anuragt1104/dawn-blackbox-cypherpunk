@@ -1,0 +1,51 @@
+version: "3.9"
+services:
+  guardian-ai:
+    build:
+      context: .
+      dockerfile: services/guardian-ai/Dockerfile
+    environment:
+      - GUARDIAN_AI_PORT=5055
+      - GUARDIAN_AI_HOST=0.0.0.0
+    ports:
+      - "5055:5055"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      - BACKEND_PORT=4000
+      - BACKEND_HOST=0.0.0.0
+      - BACKEND_DB_PATH=./data/ciphermesh.db
+      - GUARDIAN_AI_URL=http://guardian-ai:5055
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL:-https://api.devnet.solana.com}
+      - SOLANA_COMMITMENT=${SOLANA_COMMITMENT:-confirmed}
+      - SOLANA_TREASURY_PK=${SOLANA_TREASURY_PK:-}
+      - SOLANA_REWARD_MINT=${SOLANA_REWARD_MINT:-}
+    volumes:
+      - backend-data:/app/data
+    ports:
+      - "4000:4000"
+    depends_on:
+      - guardian-ai
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    environment:
+      - NEXT_PUBLIC_BACKEND_URL=http://backend:4000
+      - NEXT_PUBLIC_SOLANA_RPC_URL=${SOLANA_RPC_URL:-https://api.devnet.solana.com}
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
