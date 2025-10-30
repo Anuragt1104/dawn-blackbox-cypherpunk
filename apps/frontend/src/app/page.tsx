@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { useWallet } from '@solana/wallet-adapter-react';
 import { listPolicies, listSessionsByPolicy } from '../lib/api';
 import type { BandwidthPolicy, BandwidthSession, BroadcastEvent } from '../lib/types';
+import { HeroSection } from '../components/hero-section';
 import { PolicyForm } from '../components/policy-form';
 import { PolicyList } from '../components/policy-list';
 import { SessionManager } from '../components/session-manager';
@@ -14,7 +13,6 @@ import { useRealtimeEvents } from '../hooks/use-realtime-events';
 const statsFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 export default function Home() {
-  const { publicKey } = useWallet();
   const [selectedPolicyId, setSelectedPolicyId] = useState<string | undefined>();
 
   const {
@@ -81,49 +79,39 @@ export default function Home() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden pb-16">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 pt-12 md:px-10 lg:px-16">
-        <header className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-cyan-500/10 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
-          <div className="space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300/80">
-              CipherMesh Sentinel
-            </p>
-            <h1 className="text-4xl font-bold text-white md:text-5xl">
-              Privacy-preserving bandwidth marketplace for every DAWN Black Box.
-            </h1>
-            <p className="max-w-2xl text-base text-white/70">
-              Publish bandwidth policies, negotiate zero-trust sessions, and seal bandwidth proofs while Guardian
-              AI keeps hostile traffic from breaching your enclave.
-            </p>
-            <div className="flex flex-wrap gap-6 text-white/80">
-              <div>
-                <p className="text-xs uppercase text-white/50">Total shared capacity</p>
-                <p className="text-2xl font-semibold">
-                  {statsFormatter.format(networkStats.totalCapacity)} Mbps
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-white/50">Avg policy price</p>
-                <p className="text-2xl font-semibold">
-                  {statsFormatter.format(Math.round(networkStats.avgPrice))} μLAM
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-white/50">Live sessions</p>
-                <p className="text-2xl font-semibold">{statsFormatter.format(networkStats.activeSessions)}</p>
-              </div>
+        {/* Hero Section */}
+        <HeroSection />
+
+        {/* Network Stats Dashboard */}
+        <div className="animate-fade-in rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <div className="mb-6">
+            <h2 className="mb-2 text-2xl font-bold text-white">Network Overview</h2>
+            <p className="text-sm text-white/60">Real-time metrics from the CipherMesh Sentinel network</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="group rounded-2xl border border-white/10 bg-gradient-to-br from-black/40 to-transparent p-6 backdrop-blur-sm transition-all hover:border-cyan-500/30">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-white/50">Total Shared Capacity</p>
+              <p className="text-3xl font-bold text-white">
+                {statsFormatter.format(networkStats.totalCapacity)}
+                <span className="ml-2 text-xl text-cyan-400">Mbps</span>
+              </p>
+            </div>
+            <div className="group rounded-2xl border border-white/10 bg-gradient-to-br from-black/40 to-transparent p-6 backdrop-blur-sm transition-all hover:border-emerald-500/30">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-white/50">Average Policy Price</p>
+              <p className="text-3xl font-bold text-white">
+                {statsFormatter.format(Math.round(networkStats.avgPrice))}
+                <span className="ml-2 text-xl text-emerald-400">μLAM</span>
+              </p>
+            </div>
+            <div className="group rounded-2xl border border-white/10 bg-gradient-to-br from-black/40 to-transparent p-6 backdrop-blur-sm transition-all hover:border-orange-500/30">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-white/50">Active Sessions</p>
+              <p className="text-3xl font-bold text-white">
+                {statsFormatter.format(networkStats.activeSessions)}
+                <span className="ml-2 text-xl text-orange-400">live</span>
+              </p>
             </div>
           </div>
-
-          <div className="flex flex-col items-end gap-3 text-sm text-white/80">
-            <WalletMultiButton className="!bg-gradient-to-r !from-cyan-500 !to-emerald-500 !text-black !font-semibold !rounded-xl !px-4 !py-2 !shadow-lg !shadow-cyan-500/30" />
-            {publicKey ? (
-              <span className="font-mono text-xs text-white/70">
-                Connected: {publicKey.toBase58().slice(0, 8)}…{publicKey.toBase58().slice(-4)}
-              </span>
-            ) : (
-              <span className="text-white/60">Connect a Black Box wallet to auto-fill publisher details.</span>
-            )}
-          </div>
-        </header>
+        </div>
 
         <section className="grid gap-8 lg:grid-cols-[2fr_3fr]">
           <PolicyForm onCreated={handlePolicyCreated} />

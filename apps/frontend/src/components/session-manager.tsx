@@ -60,56 +60,69 @@ export const SessionManager = ({ policyId, sessions, onSessionMutated }: Session
   };
 
   return (
-    <section className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6 shadow-lg shadow-black/20 backdrop-blur">
-      <header className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-white">Active sessions</h2>
-        <p className="text-sm text-white/70">
+    <section className="animate-fade-in rounded-2xl border border-white/10 bg-white/5 p-6 shadow-lg shadow-black/20 backdrop-blur">
+      <header className="mb-6 flex flex-col gap-2">
+        <h2 className="text-xl font-bold text-white">Sentinel Control Plane</h2>
+        <p className="text-sm text-white/60">
           Negotiate access with clients, run Guardian AI attestations, and close loops with ZK bandwidth proofs.
         </p>
       </header>
 
-      <form onSubmit={handleCreateSession} className="grid gap-3 md:grid-cols-[1fr_auto]">
-        <div className="flex flex-col gap-1 text-sm text-white/80">
-          Client public key
+      <form onSubmit={handleCreateSession} className="mb-6 grid gap-3 md:grid-cols-[1fr_auto]">
+        <div className="flex flex-col gap-2 text-sm text-white/80">
+          <span className="font-medium text-white">Client Public Key</span>
           <input
             value={clientPublicKey}
             onChange={(event) => setClientPublicKey(event.target.value)}
-            placeholder="Client wallet base58"
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            placeholder="Enter client wallet (base58)"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white transition-all placeholder:text-white/30 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={isCreating}
           className={clsx(
-            'self-end rounded-xl bg-cyan-500/80 px-4 py-2 text-sm font-semibold text-black shadow-md shadow-cyan-500/50 transition-opacity',
-            isCreating && 'opacity-50 cursor-wait'
+            'self-end rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-2 font-bold text-black shadow-lg transition-all',
+            !isCreating && 'hover:scale-105 hover:shadow-emerald-500/50 active:scale-95',
+            isCreating && 'cursor-wait opacity-70'
           )}
         >
-          {isCreating ? 'Negotiating…' : 'Open session'}
+          {isCreating ? '⏳ Negotiating…' : '🤝 Open Session'}
         </button>
       </form>
 
-      {feedback && <p className="text-sm text-emerald-300">{feedback}</p>}
-      {error && <p className="text-sm text-rose-300">{error}</p>}
+      {feedback && (
+        <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 animate-fade-in">
+          ✓ {feedback}
+        </div>
+      )}
+      {error && (
+        <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 animate-fade-in">
+          ⚠️ {error}
+        </div>
+      )}
 
-      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/20 backdrop-blur-sm">
         <table className="min-w-full divide-y divide-white/10 text-sm">
-          <thead className="bg-white/5 text-left uppercase text-white/60 tracking-wide">
+          <thead className="bg-gradient-to-r from-white/5 to-white/10 text-left">
             <tr>
-              <th className="px-4 py-3">Session</th>
-              <th className="px-4 py-3">Client</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">AI Assessment</th>
-              <th className="px-4 py-3">Throughput (MB)</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">Session</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">Client</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">Status</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">AI Assessment</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">Throughput</th>
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white/60">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5 text-white/80">
+          <tbody className="divide-y divide-white/5">
             {sortedSessions.length === 0 && (
               <tr>
-                <td className="px-4 py-4 text-center text-white/60" colSpan={6}>
-                  No sessions yet. Start by negotiating access with a client public key.
+                <td className="px-4 py-8 text-center text-white/50" colSpan={6}>
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="text-3xl opacity-50">🔐</span>
+                    <p>No sessions yet.</p>
+                    <p className="text-xs text-white/40">Start by negotiating access with a client public key.</p>
+                  </div>
                 </td>
               </tr>
             )}
@@ -118,39 +131,61 @@ export const SessionManager = ({ policyId, sessions, onSessionMutated }: Session
               const [intent, confidence] = session.aiAssessment?.split(':') ?? [];
 
               return (
-                <tr key={session.id} className="bg-black/30">
+                <tr key={session.id} className="bg-black/30 transition-colors hover:bg-black/40">
                   <td className="px-4 py-3 font-mono text-xs text-white/70">
-                    {session.id.slice(0, 8)}…{session.id.slice(-4)}
+                    🆔 {session.id.slice(0, 8)}…{session.id.slice(-4)}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-white/70">
-                    {session.clientPublicKey.slice(0, 8)}…{session.clientPublicKey.slice(-4)}
+                    👤 {session.clientPublicKey.slice(0, 8)}…{session.clientPublicKey.slice(-4)}
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={clsx('rounded-full px-3 py-1 text-xs font-semibold uppercase', {
-                        'bg-emerald-500/20 text-emerald-200': session.status === 'active',
-                        'bg-cyan-500/20 text-cyan-200': session.status === 'pending',
-                        'bg-amber-400/20 text-amber-200': session.status === 'disputed',
-                        'bg-white/20 text-white': session.status === 'closed'
+                      className={clsx('inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase ring-1', {
+                        'bg-emerald-500/20 text-emerald-200 ring-emerald-500/40': session.status === 'active',
+                        'bg-cyan-500/20 text-cyan-200 ring-cyan-500/40': session.status === 'pending',
+                        'bg-amber-400/20 text-amber-200 ring-amber-400/40': session.status === 'disputed',
+                        'bg-white/20 text-white/80 ring-white/30': session.status === 'closed'
                       })}
                     >
+                      {session.status === 'active' && '●'}
+                      {session.status === 'pending' && '⏳'}
+                      {session.status === 'disputed' && '⚠'}
+                      {session.status === 'closed' && '✓'}
                       {session.status}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs">
                     {intent ? (
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-white">{intent.toUpperCase()}</span>
+                      <div className="flex flex-col gap-1">
+                        <span
+                          className={clsx('font-bold', {
+                            'text-emerald-300': intent === 'allow',
+                            'text-amber-300': intent === 'flag',
+                            'text-rose-300': intent === 'block'
+                          })}
+                        >
+                          {intent === 'allow' && '✓ '}
+                          {intent === 'flag' && '⚠ '}
+                          {intent === 'block' && '⛔ '}
+                          {intent.toUpperCase()}
+                        </span>
                         {confidence && (
-                          <span className="text-white/60">{Math.round(Number(confidence) * 100)}% confidence</span>
+                          <span className="text-white/50">{Math.round(Number(confidence) * 100)}% confidence</span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-white/50">Awaiting assessment</span>
+                      <span className="text-white/40">⏳ Awaiting...</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
-                    {session.totalMegabytes ? `${session.totalMegabytes.toFixed(2)} MB` : '—'}
+                  <td className="px-4 py-3 font-semibold text-white">
+                    {session.totalMegabytes ? (
+                      <>
+                        {session.totalMegabytes.toFixed(2)}
+                        <span className="ml-1 text-xs text-white/60">MB</span>
+                      </>
+                    ) : (
+                      <span className="text-white/40">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-2">
@@ -163,11 +198,11 @@ export const SessionManager = ({ policyId, sessions, onSessionMutated }: Session
                         }
                         disabled={isBusy}
                         className={clsx(
-                          'rounded-lg border border-cyan-400/40 px-3 py-1 text-xs uppercase tracking-wide text-cyan-200 transition-colors hover:bg-cyan-500/10',
-                          isBusy && 'opacity-40 cursor-wait'
+                          'rounded-lg border border-cyan-400/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-cyan-200 transition-all hover:bg-cyan-500/20 hover:shadow-lg hover:shadow-cyan-500/30',
+                          isBusy && 'cursor-wait opacity-40'
                         )}
                       >
-                        Assess
+                        {isBusy ? '⏳' : '🤖'} Assess
                       </button>
 
                       <button
@@ -185,11 +220,11 @@ export const SessionManager = ({ policyId, sessions, onSessionMutated }: Session
                         }
                         disabled={isBusy}
                         className={clsx(
-                          'rounded-lg border border-emerald-400/40 px-3 py-1 text-xs uppercase tracking-wide text-emerald-200 transition-colors hover:bg-emerald-500/10',
-                          isBusy && 'opacity-40 cursor-wait'
+                          'rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200 transition-all hover:bg-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30',
+                          isBusy && 'cursor-wait opacity-40'
                         )}
                       >
-                        Close & prove
+                        {isBusy ? '⏳' : '🔐'} Close & Prove
                       </button>
                     </div>
                   </td>

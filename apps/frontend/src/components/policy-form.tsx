@@ -75,82 +75,91 @@ export const PolicyForm = ({ onCreated }: PolicyFormProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4 shadow-lg shadow-black/20 backdrop-blur"
+      className="animate-fade-in rounded-2xl border border-white/10 bg-white/5 p-6 shadow-lg shadow-black/20 backdrop-blur transition-all hover:border-cyan-500/20 hover:shadow-cyan-500/10"
     >
-      <div>
-        <h2 className="text-lg font-semibold text-white">Publish a Bandwidth Policy</h2>
-        <p className="text-sm text-white/70">
+      <div className="mb-6">
+        <h2 className="mb-2 text-xl font-bold text-white">Publish Bandwidth Policy</h2>
+        <p className="text-sm text-white/60">
           Define pricing and throughput guarantees for peers discovering your DAWN Black Box node.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm text-white/80">
-          Host Solana public key
+        <label className="flex flex-col gap-2 text-sm text-white/80">
+          <span className="font-medium text-white">Host Solana Public Key</span>
           <input
             value={form.hostPublicKey}
             onChange={(event) => handleChange('hostPublicKey', event.target.value)}
             placeholder="Enter base58 public key"
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white transition-all placeholder:text-white/30 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm text-white/80">
-          Price (μLAM)
+        <label className="flex flex-col gap-2 text-sm text-white/80">
+          <span className="font-medium text-white">Price (μLAM)</span>
           <input
             type="number"
             min={1}
             value={form.priceMicrolamports}
             onChange={(event) => handleChange('priceMicrolamports', Number(event.target.value))}
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white transition-all focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm text-white/80">
-          Max throughput (Mbps)
+        <label className="flex flex-col gap-2 text-sm text-white/80">
+          <span className="font-medium text-white">Max Throughput (Mbps)</span>
           <input
             type="number"
             min={1}
             value={form.maxMbps}
             onChange={(event) => handleChange('maxMbps', Number(event.target.value))}
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white transition-all focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm text-white/80">
-          Max simultaneous clients
+        <label className="flex flex-col gap-2 text-sm text-white/80">
+          <span className="font-medium text-white">Max Simultaneous Clients</span>
           <input
             type="number"
             min={1}
             value={form.maxClients}
             onChange={(event) => handleChange('maxClients', Number(event.target.value))}
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white transition-all focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none"
           />
         </label>
 
-        <label className="md:col-span-2 flex flex-col gap-1 text-sm text-white/80">
-          Optional geofence (ISO country codes)
+        <label className="flex flex-col gap-2 text-sm text-white/80 md:col-span-2">
+          <span className="font-medium text-white">Optional Geofence (ISO Country Codes)</span>
           <input
             value={form.geoFence ?? ''}
             onChange={(event) => handleChange('geoFence', event.target.value)}
             placeholder="e.g. US,CA,DE"
-            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-white transition-all placeholder:text-white/30 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
           />
         </label>
       </div>
 
-      {error && <p className="text-sm text-rose-300">{error}</p>}
-      {success && <p className="text-sm text-emerald-300">{success}</p>}
+      {error && (
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+          ⚠️ {error}
+        </div>
+      )}
+      {success && (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+          ✓ {success}
+        </div>
+      )}
 
       <button
         type="submit"
         disabled={!isValid || isPending}
         className={clsx(
-          'w-full rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-2 text-base font-semibold text-black shadow-lg shadow-cyan-500/40 transition-opacity',
-          (!isValid || isPending) && 'opacity-60 cursor-not-allowed'
+          'dawn-gradient-primary w-full rounded-xl px-4 py-3 text-base font-bold text-black shadow-2xl shadow-cyan-500/50 transition-all',
+          isValid && !isPending && 'hover:scale-[1.02] hover:shadow-cyan-500/60 active:scale-[0.98]',
+          (!isValid || isPending) && 'cursor-not-allowed opacity-60'
         )}
       >
-        {isPending ? 'Broadcasting…' : 'Publish policy'}
+        {isPending ? '🔄 Broadcasting to Network…' : '🚀 Publish Policy'}
       </button>
     </form>
   );
