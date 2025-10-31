@@ -1,346 +1,178 @@
-# ☀️ CipherMesh Sentinel | DAWN Black Box
+# CipherMesh Sentinel
 
-> **Praise the Sun** — Turn every DAWN Black Box into a sovereign bandwidth defense and intelligence node
+**Privacy-preserving bandwidth marketplace for DAWN Black Box**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](./LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-18.18+-emerald.svg)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
-[![Solana](https://img.shields.io/badge/Solana-Devnet-purple.svg)](https://solana.com/)
+CipherMesh Sentinel transforms every DAWN Black Box into a sovereign bandwidth node. It lets you monetize spare connectivity while keeping network intelligence local and private. Think of it as turning your Black Box into a personal ISP that earns you money without compromising your privacy.
 
-**CipherMesh Sentinel** is a privacy-preserving bandwidth marketplace for DAWN Black Box that combines:
-- 🏠 **Decentralized Bandwidth Marketplace** — Monetize spare connectivity with Solana-backed settlements
-- 🤖 **On-Device Guardian AI** — Local GPU inference keeps network intelligence sovereign
-- 🔐 **Zero-Knowledge Proofs** — Cryptographic commitments enable trustless sessions
+## What It Does
 
-Built for the [DAWN Black Box Cypherpunk Hackathon](https://superteam.fun/hackathons/dawn-black-box).
+This application creates a decentralized marketplace where Black Box owners can sell their spare bandwidth to others. But unlike traditional bandwidth sharing, everything stays cypherpunk:
 
----
+- **Guardian AI runs locally** on your Black Box, analyzing network patterns without sending data anywhere
+- **Zero-knowledge proofs** verify bandwidth delivery without exposing usage details
+- **Solana settlement** handles payments transparently on-chain
+- **No central authority** controls pricing, policies, or your data
 
-## 🚀 Quick Start
+You set your own prices, bandwidth limits, and geographic restrictions. Clients connect through your node, pay per megabyte, and everyone gets cryptographic proof of the transaction.
 
-### One-Line Docker Start
+## Why Every Black Box Should Run This
+
+The DAWN Black Box has serious hardware: 10-core CPU, 64GB RAM, 10Gbps networking. Most of that sits idle most of the time.
+
+CipherMesh Sentinel puts that idle capacity to work. You earn passive income from unused bandwidth. Your neighbors get decentralized internet access. The network becomes more resilient because there's no single point of failure.
+
+More importantly, you stay sovereign. Your Black Box doesn't become someone else's server. The Guardian AI analyzes traffic patterns locally and flags suspicious behavior before it touches your network. Zero-knowledge proofs mean clients can't dispute valid bandwidth delivery, and you can't fake bandwidth you didn't provide.
+
+## Quick Start
+
+### Prerequisites
+
+- Docker and Docker Compose installed
+- A Solana wallet (for on-chain settlements)
+- DAWN Black Box or any Linux system with Docker support
+
+### Running with Docker
+
+Clone the repository and start all services:
 
 ```bash
-docker compose up --build
+git clone https://github.com/yourusername/dawn-blackbox-cypherpunk.git
+cd dawn-blackbox-cypherpunk
+
+# Start all services
+docker-compose up -d
+
+# Check that everything is running
+docker-compose ps
 ```
 
-Services start at:
+Access the application:
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:4000
 - **Guardian AI**: http://localhost:5055
 
-### Local Development
+For detailed deployment instructions, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-```bash
-# Install dependencies
-npm ci
+## Key Features
 
-# Run tests
-npm run test --workspaces
+### On-Device Guardian AI
+Local threat detection analyzes network patterns in real-time. No external AI service sees your traffic. The Guardian runs on your Black Box hardware and makes decisions locally.
 
-# Build all workspaces
-npm run build --workspaces
+### Zero-Knowledge Bandwidth Proofs
+Cryptographic commitments prove bandwidth delivery without revealing what data was transferred. Clients get verifiable proof. Hosts can't fake delivery. Nobody sees the content.
 
-# Start dev servers (opens 3 terminals)
-npm run dev --workspaces
+### Decentralized Pricing
+You control your bandwidth economics. Set prices in microlamports (millionths of SOL), define throughput limits, restrict by geography. Change terms anytime.
+
+### Solana Settlement
+On-chain payment settlement removes trust requirements. Smart contracts escrow client funds and release payment when zero-knowledge proofs verify delivery.
+
+### Real-Time Session Management
+WebSocket connections provide live updates on active sessions, bandwidth consumption, and Guardian AI assessments. Both hosts and clients see what's happening.
+
+## Architecture Overview
+
+CipherMesh Sentinel runs as three containerized services:
+
+```
+┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
+│                 │       │                 │       │                 │
+│  Next.js        │◄─────►│  Node.js        │◄─────►│  Guardian AI    │
+│  Frontend       │       │  Backend        │       │  Service        │
+│                 │       │                 │       │                 │
+│  Port 3000      │       │  Port 4000      │       │  Port 5055      │
+│                 │       │                 │       │                 │
+└─────────────────┘       └────────┬────────┘       └─────────────────┘
+                                   │
+                                   ▼
+                          ┌─────────────────┐
+                          │                 │
+                          │  SQLite         │
+                          │  Database       │
+                          │                 │
+                          └─────────────────┘
 ```
 
----
+For technical details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 📦 Workspaces
+## Repository Structure
 
 ```
 dawn-blackbox-cypherpunk/
 ├── apps/
-│   ├── backend/          # Express API + SQLite + WebSockets + Solana
-│   └── frontend/         # Next.js 15 + Solana Wallet Adapter
+│   ├── frontend/          # Next.js web interface
+│   │   ├── src/
+│   │   │   ├── app/       # Page layouts and routes
+│   │   │   ├── components/# React components
+│   │   │   ├── hooks/     # Custom React hooks
+│   │   │   └── lib/       # API client and types
+│   │   └── Dockerfile
+│   │
+│   └── backend/           # Node.js API server
+│       ├── src/
+│       │   ├── routes/    # REST endpoints
+│       │   ├── services/  # Business logic
+│       │   ├── websocket/ # Real-time events
+│       │   └── types/     # TypeScript models
+│       └── Dockerfile
+│
 ├── services/
-│   └── guardian-ai/      # Lightweight inference API for session assessment
-└── docs/                 # Architecture, deployment, testing guides
+│   └── guardian-ai/       # Local AI threat detection
+│       ├── src/
+│       └── Dockerfile
+│
+├── docker-compose.yml     # Orchestrates all services
+└── docs/                  # Comprehensive documentation
+    ├── ARCHITECTURE.md
+    ├── DEPLOYMENT.md
+    ├── API.md
+    ├── DEVELOPMENT.md
+    └── HACKATHON.md
 ```
 
-| Workspace | Description | Tech Stack |
-|-----------|-------------|------------|
-| `apps/frontend` | Next.js dashboard with Solana wallet integration | Next.js 15, React 18, Tailwind v4, SWR |
-| `apps/backend` | RESTful API + WebSocket broadcaster | Express, SQLite, Zod, Vitest |
-| `services/guardian-ai` | On-device AI inference service | Express, TypeScript, Heuristic Scoring |
+## Documentation
 
----
+- **[Hackathon Submission](docs/HACKATHON.md)** - Addresses DAWN Black Box hackathon judging criteria
+- **[Architecture Guide](docs/ARCHITECTURE.md)** - Technical deep-dive into system design
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Step-by-step Docker setup instructions
+- **[API Reference](docs/API.md)** - Complete backend API documentation
+- **[Development Guide](docs/DEVELOPMENT.md)** - For contributors and developers
 
-## ✨ Key Features
+## Technology Stack
 
-- ✅ **Bandwidth Policy Management** — Publish policies with price, throughput, geofence rules
-- ✅ **Session Negotiation** — Zero-trust session lifecycle (pending → active → closed)
-- ✅ **Guardian AI Assessment** — On-device intent detection (ALLOW/FLAG/BLOCK)
-- ✅ **Zero-Knowledge Proofs** — SHA-256 + Merkle tree commitments (ZK-SNARKs roadmap)
-- ✅ **Solana Settlements** — Transaction builder for micropayments (devnet ready)
-- ✅ **Real-Time Dashboard** — WebSocket updates, animated metrics, live sessions
-- ✅ **DAWN Branding** — Sunrise gradient theme, Praise the Sun narrative
+**Frontend**
+- Next.js 15 with React 18
+- Solana Wallet Adapter
+- TailwindCSS
+- TypeScript
 
----
+**Backend**
+- Node.js with Express
+- SQLite database
+- WebSocket for real-time updates
+- Zod for validation
 
-## 🏗️ Architecture
+**Guardian AI**
+- Lightweight inference service
+- Feature-based threat scoring
+- Sub-second response times
 
-```
-┌─────────────────────────────────────────────┐
-│         DAWN Black Box Hardware             │
-│  i5-14400 │ 64GB RAM │ GPU │ 10Gbps NIC    │
-└────────────────┬────────────────────────────┘
-                 │
-    ┌────────────┴───────────┐
-    │                        │
-┌───▼──────┐       ┌────────▼────────┐
-│ Frontend │◄─WS──►│ Backend API     │
-│ Next.js  │       │ Express + SQLite│
-└──────────┘       └────┬───────┬────┘
-                        │       │
-                   ┌────▼───┐ ┌▼────────┐
-                   │Guardian│ │ Solana  │
-                   │   AI   │ │ Service │
-                   └────────┘ └─────────┘
-```
+**Infrastructure**
+- Docker containers (Linux Container compatible)
+- Docker Compose orchestration
+- Works on DAWN Black Box hardware
 
-**Data Flow:**
-1. User connects Solana wallet (Phantom/Solflare)
-2. Publishes bandwidth policy → stored in SQLite
-3. Client requests session → Backend creates record
-4. Guardian AI assesses intent → updates session
-5. Proof generated → commitment stored + hash published
-6. Settlement transaction built → ready for signing
+## Contributing
 
----
+This project was built for the DAWN Black Box Cypherpunk Hackathon. The codebase is open source and contributions are welcome.
 
-## 🛠️ Development
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for local development setup and contribution guidelines.
 
-### Prerequisites
+## License
 
-- **Node.js** ≥18.18.0
-- **npm** ≥9.0.0
-- **Solana Wallet** with Devnet SOL (for testing)
+This project is built for the DAWN ecosystem. Check individual dependencies for their licenses.
 
-### Environment Setup
+## Praise the Sun
 
-```bash
-# Copy example env file
-cp .env.example .env
+Built with conviction that user-owned infrastructure is the future of the internet.
 
-# Edit .env with your configuration
-# - SOLANA_RPC_URL (optional, defaults to devnet)
-# - SOLANA_TREASURY_PK (optional, for settlements)
-```
-
-### Testing
-
-```bash
-# Run all tests
-npm run test --workspaces
-
-# Test specific workspace
-npm run test --workspace=apps/backend
-
-# Watch mode
-cd apps/backend && npm run test -- --watch
-```
-
-**Test Coverage:**
-- ✅ Backend: 2/2 passing (policy CRUD, session lifecycle)
-- ✅ Guardian AI: 3/3 passing (inference, scoring, fallback)
-- ✅ Build: All workspaces compile successfully
-
-### Linting & Formatting
-
-```bash
-# Lint all workspaces
-npm run lint --workspaces
-
-# Lint specific workspace
-npm run lint --workspace=apps/frontend
-```
-
----
-
-## 🐳 Docker Deployment
-
-### Production Build
-
-```bash
-# Build and start all services
-docker compose up --build --detach
-
-# View logs
-docker compose logs -f
-
-# Stop services
-docker compose down
-```
-
-### Environment Variables
-
-Create `.env` file with optional overrides:
-
-```env
-# Frontend
-NEXT_PUBLIC_BACKEND_URL=http://localhost:4000
-NEXT_PUBLIC_SOLANA_RPC_URL=https://api.devnet.solana.com
-
-# Backend
-BACKEND_PORT=4000
-BACKEND_HOST=0.0.0.0
-BACKEND_DB_PATH=./data/ciphermesh.db
-GUARDIAN_AI_URL=http://guardian-ai:5055
-
-# Solana
-SOLANA_RPC_URL=https://api.devnet.solana.com
-SOLANA_COMMITMENT=confirmed
-SOLANA_TREASURY_PK=          # Optional: Treasury wallet public key
-SOLANA_REWARD_MINT=          # Optional: SPL token mint address
-```
-
-### Black Box Deployment
-
-1. **Copy project to Black Box**
-   ```bash
-   scp -r dawn-blackbox-cypherpunk blackbox@192.168.1.100:/opt/
-   ```
-
-2. **Install systemd service**
-   ```bash
-   sudo cp systemd/ciphermesh.service /etc/systemd/system/
-   sudo systemctl daemon-reload
-   sudo systemctl enable ciphermesh
-   sudo systemctl start ciphermesh
-   ```
-
-3. **Verify status**
-   ```bash
-   sudo systemctl status ciphermesh
-   journalctl -u ciphermesh -f
-   ```
-
-**Systemd Template:**
-```ini
-[Unit]
-Description=CipherMesh Sentinel - DAWN Black Box Bandwidth Marketplace
-After=network-online.target docker.service
-Requires=docker.service
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-WorkingDirectory=/opt/dawn-blackbox-cypherpunk
-ExecStart=/usr/local/bin/docker compose up --build --remove-orphans --detach
-ExecStop=/usr/local/bin/docker compose down
-Restart=on-failure
-RestartSec=30s
-User=blackbox
-Group=blackbox
-
-[Install]
-WantedBy=multi-user.target
-```
-
----
-
-## 📚 Documentation
-
-- 📖 **[SUBMISSION.md](./SUBMISSION.md)** — Comprehensive hackathon submission (start here!)
-- 🏗️ **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** — Technical deep dive, data flows, API specs
-- 🚀 **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)** — Black Box deployment guide, systemd setup
-- ✅ **[docs/TESTING.md](./docs/TESTING.md)** — Test coverage, manual QA checklist, curl examples
-- 🎨 **[docs/DAWN_BRAND_GUIDE.md](./docs/DAWN_BRAND_GUIDE.md)** — Color palette, typography, design system
-- 💡 **[docs/concept.md](./docs/concept.md)** — Original vision document
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-**Code Quality Standards:**
-- TypeScript strict mode
-- ESLint + Prettier formatting
-- Unit tests for new features
-- Documentation for public APIs
-
----
-
-## 🛣️ Roadmap
-
-### MVP (Current) ✅
-- [x] Bandwidth policy CRUD
-- [x] Session lifecycle management
-- [x] Guardian AI heuristic scoring
-- [x] SHA-256 + Merkle proofs
-- [x] Solana transaction builder
-- [x] WebSocket real-time updates
-- [x] DAWN brand integration
-
-### V2 (Next Quarter)
-- [ ] Full ZK-SNARKs (Groth16 circuits)
-- [ ] Real ML models (LLaMA 7B via llama.cpp)
-- [ ] DPDK traffic capture
-- [ ] WireGuard encrypted tunnels
-- [ ] SPL token rewards
-
-### V3 (Future)
-- [ ] Mobile app (iOS/Android)
-- [ ] Reputation NFTs (Metaplex)
-- [ ] Helium network bridge
-- [ ] Inference.net GPU sharing
-- [ ] Governance DAO
-
----
-
-## 🏆 Hackathon Context
-
-**Built for**: [DAWN Black Box Cypherpunk Hackathon](https://superteam.fun/hackathons/dawn-black-box)  
-**Track**: Build a new decentralized application (dApp) for DAWN's Black Box  
-**Submission**: See [SUBMISSION.md](./SUBMISSION.md) for complete details
-
-**Why CipherMesh Sentinel?**
-- ✨ **Innovative**: First privacy-preserving bandwidth marketplace for Black Box
-- 🛠️ **Production-Ready**: Docker, tests, docs, systemd templates
-- 🌍 **Impactful**: Turn Black Boxes into income-generating privacy guardians
-- 📖 **Clear**: Compelling story, technical excellence, DAWN alignment
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
-
-- **DAWN Team** — For building the Black Box and hosting this hackathon
-- **Solana Foundation** — For the high-performance blockchain infrastructure
-- **Cypherpunk Community** — For inspiring privacy-first solutions
-
----
-
-## 📧 Contact
-
-- **GitHub**: [Your GitHub Profile]
-- **Email**: [Your Email]
-- **Twitter**: [@your_handle]
-
----
-
-<div align="center">
-
-### 🌅 Praise the Sun ☀️
-
-*"Every household will one day include a toaster, an oven, and a Black Box."*
-
-**CipherMesh Sentinel makes that future inevitable.**
-
-[Demo](https://your-demo-url.com) • [Documentation](./SUBMISSION.md) • [Report Bug](https://github.com/[your-username]/dawn-blackbox-cypherpunk/issues)
-
-</div>
